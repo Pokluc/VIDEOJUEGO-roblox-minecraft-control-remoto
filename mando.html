@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        body { margin: 0; background: #222; color: white; font-family: sans-serif; text-align: center; overflow: hidden; touch-action: none; }
+        #conector { padding: 50px 20px; }
+        input { font-size: 30px; width: 150px; text-align: center; text-transform: uppercase; }
+        button { font-size: 25px; padding: 15px 30px; margin-top: 20px; background: #4CAF50; color: white; border: none; border-radius: 10px; }
+        #gamepad { display: none; height: 100vh; grid-template-rows: 1fr 1fr; }
+        #touch-area { background: #333; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid #555; }
+        #jump-btn { background: #ff4444; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="conector">
+        <h2>CÓDIGO DEL JUEGO:</h2>
+        <input type="text" id="joinId" maxlength="4">
+        <br>
+        <button onclick="conectar()">CONECTAR MANDO</button>
+    </div>
+
+    <div id="gamepad">
+        <div id="touch-area">DESLIZA PARA MOVER</div>
+        <div id="jump-btn" ontouchstart="saltar()">SALTAR</div>
+    </div>
+
+    <script>
+        let conn;
+        function conectar() {
+            const code = document.getElementById("joinId").value.toUpperCase();
+            const peer = new Peer({ secure: true });
+            peer.on('open', () => {
+                conn = peer.connect("ROOM-" + code);
+                conn.on('open', () => {
+                    document.getElementById("conector").style.display = "none";
+                    document.getElementById("gamepad").style.display = "grid";
+                });
+            });
+        }
+
+        function saltar() {
+            if(conn) conn.send({ type: 'jump' });
+        }
+
+        document.addEventListener('touchmove', (e) => {
+            if(conn) {
+                const x = e.touches[0].clientX;
+                conn.send({ type: 'control', x: x });
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
